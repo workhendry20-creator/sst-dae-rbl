@@ -11,15 +11,43 @@ Convolutional Denoising Autoencoder (DAE) untuk mereduksi noise acak pada patch 
 - **Metrik:** masked PSNR pada piksel laut, dibandingkan dengan baseline Noisy dan filter Gaussian.
 
 ## Hasil Utama
-Angka lengkap (PSNR, delta, residual laut, epoch terbaik) ada di `outputs/<RUN_TAG>/summary_table.md`, dihasilkan oleh `src/diagnostics.py` setelah evaluasi. Angka belum dicantumkan di sini karena belum ada hasil run yang di-commit.
+Run `run_50ep` (50 epoch, 342 patch test, best val loss `0.000348`, rentang SST `[26.20, 30.80]`). Ringkasan lengkap ada di `outputs/<RUN_TAG>/summary_table.md`.
 
-**Figur:** belum ada PNG di `assets/`, jadi gambar sengaja tidak ditampilkan agar tidak broken. Untuk mengisinya, jalankan training, evaluasi, dan diagnostik, lalu:
+| Model / Metrik | Masked PSNR (dB) | Δ vs Noisy (dB) | Δ vs Gaussian (dB) |
+|---|---:|---:|---:|
+| Noisy Input | 21.96 | 0.00 | - |
+| Gaussian Baseline | 31.01 | +9.05 | 0.00 |
+| **Conv-DAE (ep 50)** | **36.67** | **+14.71** | **+5.66** |
 
-```
-python scripts/sync_assets.py --src-fig-dir outputs/<RUN_TAG>/figures
-```
+Residual laut (`Recon - Clean`): mean `-0.0001`, median `-0.0002`, std `0.0160`.
 
-Commit PNG di `assets/`, lalu tambahkan di sini, misalnya `![PSNR comparison](assets/psnr_comparison_bar.png)`.
+### Langkah 6: Evaluasi Test Set
+Kurva loss training:
+
+![Loss curve](assets/loss_curve.png)
+
+Perbandingan Noisy | Recon | Clean:
+
+![Denoising comparison](assets/denoising_comparison.png)
+
+Ruang laten (PCA 2D):
+
+![Latent PCA](assets/latent_pca.png)
+
+### Langkah 7A-7B: Metrik & Konvergensi
+Kurva loss (skala log, penanda epoch terbaik) dan perbandingan masked PSNR:
+
+![Loss curve log](assets/loss_curve_log.png)
+![PSNR comparison](assets/psnr_comparison_bar.png)
+
+### Langkah 7C: Diagnostik Spasial
+Clean | Noisy | Gaussian | Conv-DAE | |Recon - Clean| dengan skala seragam:
+
+![Error grid](assets/error_grid_uniform.png)
+
+### Langkah 7D: Residu & Konsistensi Antar-Patch
+![Residual histogram](assets/residual_histogram.png)
+![PSNR vs ocean ratio](assets/psnr_vs_ocean_ratio.png)
 
 ## Catatan Data
 - `data/raw/sst.mnmean.nc` berstatus filled (tanpa `NaN`), sehingga pemisahan laut-daratan pada pelatihan dan evaluasi mengandalkan mask (`tr_mask`, `va_mask`, `te_mask`) di `data/processed/sst_patches_64_sigma0.08.npz`.
