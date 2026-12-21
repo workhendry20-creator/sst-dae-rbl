@@ -11,6 +11,13 @@ from src.dataset import load_sst_splits
 from src.model import ConvDenoisingAutoencoder
 
 
+
+def _as_2d_hw(arr):
+    a = np.asarray(arr)
+    while a.ndim > 2:
+        a = np.squeeze(a, axis=0)
+    return a
+
 def masked_psnr(pred: np.ndarray, target: np.ndarray, mask: np.ndarray, data_range: float = 1.0) -> float:
     valid = mask > 0.5
     if not np.any(valid):
@@ -56,9 +63,9 @@ def main():
     z_all = np.concatenate(latents, axis=0)
     gauss_all = np.array([gaussian_filter(patch, sigma=1.0) for patch in te_noisy])
 
-    noisy_psnrs = [masked_psnr(te_noisy[i], te_clean[i], te_mask[i]) for i in range(len(te_clean))]
-    gauss_psnrs = [masked_psnr(gauss_all[i], te_clean[i], te_mask[i]) for i in range(len(te_clean))]
-    recon_psnrs = [masked_psnr(recon_all[i], te_clean[i], te_mask[i]) for i in range(len(te_clean))]
+    noisy_psnrs = [masked_psnr(_as_2d_hw(te_noisy[i]), _as_2d_hw(te_clean[i]), _as_2d_hw(te_mask[i])) for i in range(len(te_clean))]
+    gauss_psnrs = [masked_psnr(gauss_all[i], _as_2d_hw(te_clean[i]), _as_2d_hw(te_mask[i])) for i in range(len(te_clean))]
+    recon_psnrs = [masked_psnr(_as_2d_hw(recon_all[i]), _as_2d_hw(te_clean[i]), _as_2d_hw(te_mask[i])) for i in range(len(te_clean))]
 
     metrics = {
         "n_test_patches": int(len(te_clean)),
@@ -76,11 +83,11 @@ def main():
 
     fig, axes = plt.subplots(3, 3, figsize=(10, 9))
     for i in range(3):
-        m = te_mask[i] < 0.5
+        m = _as_2d_hw(te_mask[i]) < 0.5
         panels = [
-            (np.ma.masked_array(te_noisy[i], mask=m), f"Noisy #{i} (PSNR {noisy_psnrs[i]:.2f})"),
-            (np.ma.masked_array(recon_all[i], mask=m), f"Recon #{i} (PSNR {recon_psnrs[i]:.2f})"),
-            (np.ma.masked_array(te_clean[i], mask=m), f"Clean #{i}"),
+            (np.ma.masked_array(_as_2d_hw(te_noisy[i]), mask=m), f"Noisy #{i} (PSNR {noisy_psnrs[i]:.2f})"),
+            (np.ma.masked_array(_as_2d_hw(recon_all[i]), mask=m), f"Recon #{i} (PSNR {recon_psnrs[i]:.2f})"),
+            (np.ma.masked_array(_as_2d_hw(te_clean[i]), mask=m), f"Clean #{i}"),
         ]
         for j, (arr, title) in enumerate(panels):
             axes[i, j].imshow(arr, vmin=0.0, vmax=1.0)
@@ -93,7 +100,7 @@ def main():
     pca = PCA(n_components=2)
     coords = pca.fit_transform(z_all)
     mean_sst = np.array([
-        float(np.mean(te_clean[i][te_mask[i] > 0.5])) if np.any(te_mask[i] > 0.5) else 0.0
+        float(np.mean(_as_2d_hw(te_clean[i])[_as_2d_hw(te_mask[i]) > 0.5])) if np.any(_as_2d_hw(te_mask[i]) > 0.5) else 0.0
         for i in range(len(te_clean))
     ])
 
