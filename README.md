@@ -11,20 +11,15 @@ Convolutional Denoising Autoencoder (DAE) untuk mereduksi noise acak pada patch 
 - **Metrik:** masked PSNR pada piksel laut, dibandingkan dengan baseline Noisy dan filter Gaussian.
 
 ## Hasil Utama
-Hasil dihasilkan oleh `src/diagnostics.py` ke `outputs/checkpoints/summary_table.md` (tabel PSNR, delta, residual laut, epoch terbaik). Salin tabelnya ke sini setelah menjalankan evaluasi.
+Angka lengkap (PSNR, delta, residual laut, epoch terbaik) ada di `outputs/<RUN_TAG>/summary_table.md`, dihasilkan oleh `src/diagnostics.py` setelah evaluasi. Angka belum dicantumkan di sini karena belum ada hasil run yang di-commit.
 
-| Method | PSNR mean (dB) |
-|---|---|
-| Noisy | (lihat `summary_table.md`) |
-| Gaussian | (lihat `summary_table.md`) |
-| Conv-DAE | (lihat `summary_table.md`) |
+**Figur:** belum ada PNG di `assets/`, jadi gambar sengaja tidak ditampilkan agar tidak broken. Untuk mengisinya, jalankan training, evaluasi, dan diagnostik, lalu:
 
-Figur (muncul setelah `scripts/sync_assets.py` dijalankan):
+```
+python scripts/sync_assets.py --src-fig-dir outputs/<RUN_TAG>/figures
+```
 
-![PSNR comparison](assets/psnr_comparison_bar.png)
-![Error grid](assets/error_grid_uniform.png)
-![Residual histogram](assets/residual_histogram.png)
-![Loss curve](assets/loss_curve_log.png)
+Commit PNG di `assets/`, lalu tambahkan di sini, misalnya `![PSNR comparison](assets/psnr_comparison_bar.png)`.
 
 ## Catatan Data
 - `data/raw/sst.mnmean.nc` berstatus filled (tanpa `NaN`), sehingga pemisahan laut-daratan pada pelatihan dan evaluasi mengandalkan mask (`tr_mask`, `va_mask`, `te_mask`) di `data/processed/sst_patches_64_sigma0.08.npz`.
