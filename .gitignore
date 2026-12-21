@@ -9,3 +9,9 @@ outputs/checkpoints/*
 !outputs/checkpoints/.gitkeep
 outputs/figures/*.png
 .DS_Store
+*.zip
+*.pt
+*.npz
+*.nc
+!assets/*.png
+export/
